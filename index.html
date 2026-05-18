@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طلب تأشيرة اقتناء سلاح</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0d0d0f;
+    --bg2:       #131316;
+    --bg3:       #1a1a1f;
+    --bg4:       #222228;
+    --border:    rgba(255,255,255,0.07);
+    --border2:   rgba(255,255,255,0.12);
+    --gold:      #d4a843;
+    --gold2:     #f0c060;
+    --gold-glow: rgba(212,168,67,0.18);
+    --green:     #22c55e;
+    --green2:    #16a34a;
+    --green-glow:rgba(34,197,94,0.15);
+    --text:      #f0f0f2;
+    --text2:     #a0a0b0;
+    --text3:     #606070;
+    --red:       #ef4444;
+    --radius:    14px;
+    --radius-sm: 9px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 60px;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--text);
+  }
+
+  /* ── Ambient background ── */
+  .bg-orbs {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35;
+    animation: float 8s ease-in-out infinite alternate;
+  }
+  .orb1 { width: 400px; height: 400px; background: radial-gradient(circle, #d4a843 0%, transparent 70%); top: -150px; right: -100px; animation-delay: 0s; }
+  .orb2 { width: 350px; height: 350px; background: radial-gradient(circle, #22c55e 0%, transparent 70%); bottom: 10%; left: -120px; opacity: 0.2; animation-delay: -3s; }
+  .orb3 { width: 250px; height: 250px; background: radial-gradient(circle, #6366f1 0%, transparent 70%); top: 40%; right: 5%; opacity: 0.12; animation-delay: -6s; }
+
+  @keyframes float {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(20px, 30px) scale(1.05); }
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    width: 100%; max-width: 760px;
+    padding: 32px 24px 0;
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 6px;
+    text-align: center;
+  }
+
+  .state-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 11px; font-weight: 500;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .state-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .page-title {
+    font-size: 28px; font-weight: 900;
+    background: linear-gradient(135deg, var(--gold2) 0%, var(--gold) 50%, #a07820 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.3; margin-bottom: 4px;
+  }
+
+  .page-sub {
+    font-size: 13px; color: var(--text2);
+    font-weight: 400;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    width: 100%; max-width: 760px;
+    padding: 28px 24px 0;
+    position: relative; z-index: 1;
+  }
+
+  .progress-track {
+    display: flex; align-items: center;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  .prog-step {
+    flex: 1; display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+    padding: 8px 12px;
+    border-radius: 100px;
+    cursor: default;
+    transition: all 0.3s;
+    font-size: 12px; font-weight: 600;
+    color: var(--text3);
+  }
+
+  .prog-step.active {
+    background: linear-gradient(135deg, var(--gold) 0%, #b8902a 100%);
+    color: #0d0d0f;
+    box-shadow: 0 4px 20px var(--gold-glow);
+  }
+
+  .prog-step.done {
+    color: var(--green);
+  }
+
+  .prog-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--bg4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .prog-step.active .prog-num {
+    background: rgba(0,0,0,0.2);
+    color: #0d0d0f;
+  }
+
+  .prog-step.done .prog-num {
+    background: var(--green-glow);
+    color: var(--green);
+  }
+
+  .prog-label { display: none; }
+
+  @media (min-width: 500px) { .prog-label { display: inline; } }
+
+  /* ── Card ── */
+  .card {
+    width: 100%; max-width: 760px;
+    margin: 20px 24px 0;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative; z-index: 1;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Gold top line */
+  .card::before {
+    content: '';
+    display: block;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, var(--gold) 30%, var(--gold2) 50%, var(--gold) 70%, transparent 100%);
+  }
+
+  .card-inner { padding: 36px 40px 40px; }
+
+  /* ── Page ── */
+  .page { display: none; }
+  .page.active { display: block; animation: pageIn 0.35s ease both; }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateX(-12px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── Section heading ── */
+  .sec-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .sec-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .sec-title { font-size: 17px; font-weight: 800; color: var(--text); }
+  .sec-sub   { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* ── Notice ── */
+  .notice {
+    background: linear-gradient(135deg, rgba(212,168,67,0.08), rgba(212,168,67,0.04));
+    border: 1px solid rgba(212,168,67,0.2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 28px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .notice-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .notice p { font-size: 12.5px; color: #c8a030; line-height: 1.8; }
+
+  /* ── Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* ── Field ── */
+  .field { margin-bottom: 20px; }
+
+  label {
+    display: block;
+    font-size: 12.5px; font-weight: 700;
+    color: var(--text2);
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  label .req { color: var(--gold); margin-right: 2px; }
+  label .hint { font-size: 11px; color: var(--text3); font-weight: 400; margin-right: 4px; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"] {
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px; font-weight: 500;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input[type="date"] { direction: ltr; text-align: right; color-scheme: dark; }
+  input[dir="ltr"]   { direction: ltr; text-align: left; }
+
+  input::placeholder { color: var(--text3); font-weight: 400; }
+
+  input:focus {
+    border-color: var(--gold);
+    background: var(--bg4);
+    box-shadow: 0 0 0 4px var(--gold-glow);
+  }
+
+  input.error {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.12);
+  }
+
+  .field-err {
+    font-size: 12px; color: var(--red);
+    margin-top: 6px; display: none;
+    align-items: center; gap: 5px;
+  }
+  .field-err.show { display: flex; }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* ── Buttons ── */
+  .btn-row {
+    display: flex; gap: 12px;
+    margin-top: 32px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, var(--gold2) 0%, var(--gold) 100%);
+    color: #0d0d0f;
+    border: none;
+    padding: 15px 28px;
+    border-radius: var(--radius-sm);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px; font-weight: 800;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 24px var(--gold-glow);
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px var(--gold-glow); filter: brightness(1.05); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-secondary {
+    background: var(--bg3);
+    color: var(--text2);
+    border: 1.5px solid var(--border2);
+    padding: 15px 22px;
+    border-radius: var(--radius-sm);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-glow); }
+
+  /* ── Success ── */
+  .success {
+    display: none; text-align: center;
+    padding: 20px 0 10px;
+  }
+  .success.show { display: block; animation: pageIn 0.5s ease both; }
+
+  .success-ring {
+    width: 100px; height: 100px;
+    margin: 0 auto 28px;
+    border-radius: 50%;
+    background: conic-gradient(var(--green) 0%, var(--green2) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px;
+    box-shadow: 0 0 60px var(--green-glow), 0 0 120px rgba(34,197,94,0.08);
+    animation: successPop 0.6s cubic-bezier(0.175,0.885,0.32,1.275) both 0.1s;
+  }
+
+  @keyframes successPop {
+    from { transform: scale(0.4) rotate(-20deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .success h2 {
+    font-size: 24px; font-weight: 900;
+    background: linear-gradient(135deg, var(--text) 0%, var(--text2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .success p { font-size: 14px; color: var(--text2); line-height: 1.8; max-width: 400px; margin: 0 auto 24px; }
+
+  .ref-box {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 12px 24px;
+    font-size: 14px; font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 32px;
+    letter-spacing: 1px;
+  }
+
+  /* ── Footer ── */
+  .foot {
+    width: 100%; max-width: 760px;
+    padding: 20px 24px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; z-index: 1;
+    flex-wrap: wrap; gap: 8px;
+  }
+
+  .foot-note { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 6px; }
+
+  /* ── Loading ── */
+  .loading {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(6px);
+    z-index: 999;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 20px;
+  }
+  .loading.show { display: flex; }
+
+  .spin {
+    width: 52px; height: 52px;
+    border: 3px solid var(--bg4);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin-text { font-size: 15px; font-weight: 600; color: var(--text2); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .card-inner { padding: 24px 20px 28px; }
+    .grid-2 { grid-template-columns: 1fr; gap: 0; }
+    .page-title { font-size: 22px; }
+    .btn-row { flex-direction: column; }
+    .prog-step { padding: 8px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient orbs -->
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- Loading -->
+<div class="loading" id="loading">
+  <div class="spin"></div>
+  <div class="spin-text">جارٍ إرسال الطلب...</div>
+</div>
+
+<!-- Top -->
+<div class="topbar">
+  <div class="state-badge">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+  <div class="page-title">طلب تأشيرة اقتناء سلاح</div>
+  <div class="page-sub">الأمن الوطني — مكتب الأسلحة والذخيرة</div>
+</div>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-track">
+    <div class="prog-step active" id="s1">
+      <div class="prog-num">1</div>
+      <span class="prog-label">التعريف</span>
+    </div>
+    <div class="prog-step" id="s2">
+      <div class="prog-num">2</div>
+      <span class="prog-label">بالعربية</span>
+    </div>
+    <div class="prog-step" id="s3">
+      <div class="prog-num">3</div>
+      <span class="prog-label">بالفرنسية</span>
+    </div>
+    <div class="prog-step" id="s4">
+      <div class="prog-num">4</div>
+      <span class="prog-label">السلاح</span>
+    </div>
+  </div>
+</div>
+
+<!-- Card -->
+<div class="card">
+  <div class="card-inner">
+
+    <!-- PAGE 1 -->
+    <div class="page active" id="page1">
+      <div class="sec-head">
+        <div class="sec-icon">🪪</div>
+        <div>
+          <div class="sec-title">بيانات التعريف الأساسية</div>
+          <div class="sec-sub">رقم التعريف الوطني والتواصل</div>
+        </div>
+      </div>
+
+      <div class="notice">
+        <span class="notice-icon">⚠️</span>
+        <p>يُرجى إدخال بياناتكم بدقة — ستخضع للتحقق مع السجلات الرسمية. جميع الحقول إلزامية.</p>
+      </div>
+
+      <div class="field">
+        <label>رقم التعريف الوطني <span class="req">*</span><span class="hint">(18 رقم)</span></label>
+        <input type="text" id="f_nin" placeholder="198001160160001700" maxlength="18" inputmode="numeric">
+        <div class="field-err" id="e_nin">⛔ يجب أن يتكون من 18 خانة رقمية</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Gmail <span class="req">*</span></label>
+          <input type="email" id="f_email" placeholder="example@gmail.com" dir="ltr">
+          <div class="field-err" id="e_email">⛔ بريد إلكتروني غير صحيح</div>
+        </div>
+        <div class="field">
+          <label>رقم الهاتف <span class="req">*</span></label>
+          <input type="tel" id="f_phone" placeholder="0550 000 000">
+          <div class="field-err" id="e_phone">⛔ رقم هاتف غير صحيح</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="go(1,2)">التالي ←</button>
+      </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page" id="page2">
+      <div class="sec-head">
+        <div class="sec-icon">🇩🇿</div>
+        <div>
+          <div class="sec-title">المعلومات الشخصية بالعربية</div>
+          <div class="sec-sub">الهوية الكاملة باللغة العربية</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>اللقب <span class="req">*</span></label>
+          <input type="text" id="f_laqab" placeholder="بن عمر">
+          <div class="field-err" id="e_laqab">⛔ هذا الحقل إلزامي</div>
+        </div>
+        <div class="field">
+          <label>الاسم <span class="req">*</span></label>
+          <input type="text" id="f_ism" placeholder="محمد">
+          <div class="field-err" id="e_ism">⛔ هذا الحقل إلزامي</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>تاريخ الميلاد <span class="req">*</span></label>
+          <input type="date" id="f_dob">
+          <div class="field-err" id="e_dob">⛔ هذا الحقل إلزامي</div>
+        </div>
+        <div class="field">
+          <label>مكان الميلاد <span class="req">*</span></label>
+          <input type="text" id="f_pob" placeholder="وهران">
+          <div class="field-err" id="e_pob">⛔ هذا الحقل إلزامي</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>اسم الأب <span class="req">*</span></label>
+          <input type="text" id="f_father" placeholder="أحمد">
+          <div class="field-err" id="e_father">⛔ هذا الحقل إلزامي</div>
+        </div>
+        <div class="field">
+          <label>اسم ولقب الأم <span class="req">*</span></label>
+          <input type="text" id="f_mother" placeholder="فاطمة بن علي">
+          <div class="field-err" id="e_mother">⛔ هذا الحقل إلزامي</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>العنوان <span class="req">*</span></label>
+          <input type="text" id="f_addr_ar" placeholder="شارع الثورة، وهران">
+          <div class="field-err" id="e_addr_ar">⛔ هذا الحقل إلزامي</div>
+        </div>
+        <div class="field">
+          <label>المهنة <span class="req">*</span></label>
+          <input type="text" id="f_job_ar" placeholder="موظف">
+          <div class="field-err" id="e_job_ar">⛔ هذا الحقل إلزامي</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="go(2,3)">التالي ←</button>
+        <button class="btn-secondary" onclick="go(2,1,'back')">→ رجوع</button>
+      </div>
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="page" id="page3">
+      <div class="sec-head">
+        <div class="sec-icon">🇫🇷</div>
+        <div>
+          <div class="sec-title">Informations en français</div>
+          <div class="sec-sub">Identité complète en langue française</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Nom <span class="req">*</span></label>
+          <input type="text" id="f_nom" placeholder="BENOMAR" dir="ltr">
+          <div class="field-err" id="e_nom">⛔ Champ obligatoire</div>
+        </div>
+        <div class="field">
+          <label>Prénom <span class="req">*</span></label>
+          <input type="text" id="f_prenom" placeholder="Mohamed" dir="ltr">
+          <div class="field-err" id="e_prenom">⛔ Champ obligatoire</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Prénom du père <span class="req">*</span></label>
+          <input type="text" id="f_pere" placeholder="Ahmed" dir="ltr">
+          <div class="field-err" id="e_pere">⛔ Champ obligatoire</div>
+        </div>
+        <div class="field">
+          <label>Nom et Prénom de la mère <span class="req">*</span></label>
+          <input type="text" id="f_mere" placeholder="Fatima BENALI" dir="ltr">
+          <div class="field-err" id="e_mere">⛔ Champ obligatoire</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Adresse <span class="req">*</span></label>
+          <input type="text" id="f_addr_fr" placeholder="Rue de la Révolution, Oran" dir="ltr">
+          <div class="field-err" id="e_addr_fr">⛔ Champ obligatoire</div>
+        </div>
+        <div class="field">
+          <label>Fonction <span class="req">*</span></label>
+          <input type="text" id="f_job_fr" placeholder="Fonctionnaire" dir="ltr">
+          <div class="field-err" id="e_job_fr">⛔ Champ obligatoire</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="go(3,4)">التالي ←</button>
+        <button class="btn-secondary" onclick="go(3,2,'back')">→ رجوع</button>
+      </div>
+    </div>
+
+    <!-- PAGE 4 -->
+    <div class="page" id="page4">
+      <div class="sec-head">
+        <div class="sec-icon">🔫</div>
+        <div>
+          <div class="sec-title">إسم السلاح</div>
+          <div class="sec-sub">تفاصيل السلاح المراد اقتناؤه</div>
+        </div>
+      </div>
+
+      <div class="notice">
+        <span class="notice-icon">📋</span>
+        <p>يُرجى تحديد نوع السلاح بدقة. ستخضع هذه المعلومات لمراجعة لجنة الأمن المختصة.</p>
+      </div>
+
+      <div class="field">
+        <label>إسم السلاح <span class="req">*</span></label>
+        <input type="text" id="f_weapon" placeholder="مثال: بندقية صيد Beretta A400 — فئة 5">
+        <div class="field-err" id="e_weapon">⛔ يرجى تحديد نوع السلاح</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="submitBtn" onclick="submitForm()">✓ إرسال الطلب</button>
+        <button class="btn-secondary" onclick="go(4,3,'back')">→ رجوع</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success" id="success">
+      <div class="success-ring">✅</div>
+      <h2>تم إرسال الطلب بنجاح</h2>
+      <p>تم تسجيل طلب تأشيرة اقتناء السلاح وإرساله للجهة المختصة. سيتم التواصل معكم قريباً.</p>
+      <div class="ref-box">🔖 <span id="ref-num"></span></div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn-primary" onclick="resetAll()" style="flex:unset;padding:14px 36px">تقديم طلب جديد</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="foot">
+  <div class="foot-note">🔒 بياناتكم محمية — يُحظر تقديم كلمات المرور</div>
+  <div class="foot-note">Google Forms</div>
+</div>
+
+<script>
+  const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdF6lGo7gSO-XfvE-GgaDsyVddM8vOHFON_CeUIb8NmfjW7ZA/formResponse";
+  const E = {
+    nin:"entry.861248811", email:"entry.919963387", phone:"entry.1662519067",
+    laqab:"entry.843724372", ism:"entry.1354649156", dob:"entry.1530383334",
+    pob:"entry.1658368", father:"entry.389942431", mother:"entry.1471712929",
+    addr_ar:"entry.681185952", job_ar:"entry.790126036", nom:"entry.2046414771",
+    prenom:"entry.1653272293", pere:"entry.926013872", mere:"entry.639720238",
+    addr_fr:"entry.1863919177", job_fr:"entry.1943592896", weapon:"entry.1024010515"
+  };
+
+  function go(from, to, dir) {
+    if (dir !== 'back' && !validate(from)) return;
+    document.getElementById('page'+from).classList.remove('active');
+    document.getElementById('page'+to).classList.add('active');
+    for (let i=1;i<=4;i++) {
+      const el=document.getElementById('s'+i);
+      el.classList.remove('active','done');
+      if(i<to) el.classList.add('done');
+      else if(i===to) el.classList.add('active');
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function req(id,eid,fn){
+    const v=document.getElementById(id).value.trim();
+    const ok=fn?fn(v):v.length>0;
+    document.getElementById(id).classList.toggle('error',!ok);
+    const e=document.getElementById(eid);
+    if(e) e.classList.toggle('show',!ok);
+    return ok;
+  }
+
+  function validate(p){
+    if(p===1){
+      const a=req('f_nin','e_nin',v=>/^\d{18}$/.test(v));
+      const b=req('f_email','e_email',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+      const c=req('f_phone','e_phone',v=>/^(0|\+213)[0-9\s]{8,12}$/.test(v));
+      return a&&b&&c;
+    }
+    if(p===2){
+      const fs=['f_laqab','f_ism','f_dob','f_pob','f_father','f_mother','f_addr_ar','f_job_ar'];
+      const es=['e_laqab','e_ism','e_dob','e_pob','e_father','e_mother','e_addr_ar','e_job_ar'];
+      return fs.map((id,i)=>req(id,es[i])).every(Boolean);
+    }
+    if(p===3){
+      const fs=['f_nom','f_prenom','f_pere','f_mere','f_addr_fr','f_job_fr'];
+      const es=['e_nom','e_prenom','e_pere','e_mere','e_addr_fr','e_job_fr'];
+      return fs.map((id,i)=>req(id,es[i])).every(Boolean);
+    }
+    if(p===4) return req('f_weapon','e_weapon');
+    return true;
+  }
+
+  async function submitForm(){
+    if(!validate(4)) return;
+    document.getElementById('loading').classList.add('show');
+    document.getElementById('submitBtn').disabled=true;
+
+    const g=id=>document.getElementById(id).value.trim();
+    const body=new URLSearchParams({
+      [E.nin]:g('f_nin'),[E.email]:g('f_email'),[E.phone]:g('f_phone'),
+      [E.laqab]:g('f_laqab'),[E.ism]:g('f_ism'),[E.dob]:g('f_dob'),
+      [E.pob]:g('f_pob'),[E.father]:g('f_father'),[E.mother]:g('f_mother'),
+      [E.addr_ar]:g('f_addr_ar'),[E.job_ar]:g('f_job_ar'),
+      [E.nom]:g('f_nom'),[E.prenom]:g('f_prenom'),[E.pere]:g('f_pere'),
+      [E.mere]:g('f_mere'),[E.addr_fr]:g('f_addr_fr'),[E.job_fr]:g('f_job_fr'),
+      [E.weapon]:g('f_weapon')
+    });
+
+    try {
+      await fetch(FORM_URL,{method:'POST',mode:'no-cors',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:body.toString()});
+    } catch(e){}
+
+    setTimeout(()=>{
+      document.getElementById('loading').classList.remove('show');
+      document.getElementById('page4').classList.remove('active');
+      document.getElementById('success').classList.add('show');
+      document.getElementById('ref-num').textContent='DZ-'+new Date().getFullYear()+'-'+Math.floor(10000+Math.random()*90000);
+      for(let i=1;i<=4;i++){
+        const el=document.getElementById('s'+i);
+        el.classList.remove('active');
+        el.classList.add('done');
+      }
+      window.scrollTo({top:0,behavior:'smooth'});
+    },1500);
+  }
+
+  function resetAll(){
+    document.querySelectorAll('input').forEach(i=>{i.value='';i.classList.remove('error');});
+    document.querySelectorAll('.field-err').forEach(e=>e.classList.remove('show'));
+    document.getElementById('success').classList.remove('show');
+    document.getElementById('submitBtn').disabled=false;
+    document.getElementById('page1').classList.add('active');
+    for(let i=1;i<=4;i++){
+      const el=document.getElementById('s'+i);
+      el.classList.remove('active','done');
+      if(i===1) el.classList.add('active');
+    }
+  }
+
+  document.getElementById('f_nin').addEventListener('input',function(){
+    this.value=this.value.replace(/\D/g,'').slice(0,18);
+  });
+</script>
+</body>
+</html>
